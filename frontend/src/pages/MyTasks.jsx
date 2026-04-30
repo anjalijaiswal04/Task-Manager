@@ -46,13 +46,6 @@ function MyTasks({ user }) {
     return true;
   });
 
-  const filteredTasks = tasks.filter(task => {
-    if (filter === "completed") return task.status === "done";
-    if (filter === "pending") return ["todo", "inprogress"].includes(task.status);
-    if (filter === "overdue") return new Date(task.deadline) < new Date() && task.status !== "done";
-    return true;
-  });
-
   return (
     <div className="min-h-screen bg-gray-100 p-6">
       <div className="container mx-auto">

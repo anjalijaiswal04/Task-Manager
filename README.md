@@ -1,53 +1,89 @@
 # 📋 Team Task Manager - Full Stack MERN Application
 
-## 🎯 Complete Assessment Solution
+A modern, production-ready **Team Task Management Web Application** built with **React**, **Node.js**, **Express**, **MongoDB**, and **Tailwind CSS**.
 
-A **production-ready, role-based Task Management Web Application** built with MERN stack (MongoDB, Express.js, React.js, Node.js). This application meets ALL functional requirements for the Full-Stack Coding Assessment.
+## 🎯 Features
+
+### ✅ Complete Implementation
+- **User Authentication** - Secure JWT-based login/signup with bcrypt password hashing
+- **Role-Based Access Control** - Admin and Member roles with different permissions
+- **Project Management** - Create, edit, delete projects and manage team members
+- **Task Management** - Full CRUD operations on tasks with status tracking
+- **Dashboard** - Real-time statistics and task overview
+- **Responsive Design** - Works seamlessly on desktop and mobile
+- **Toast Notifications** - Real-time feedback for all actions
+- **Form Validation** - Comprehensive input validation
+
+### 🔐 Access Control
+
+**Admin Users Can:**
+- Create, edit, and delete projects
+- Add/remove team members from projects
+- Create, edit, and delete tasks
+- Assign tasks to team members
+- View comprehensive dashboard with all statistics
+
+**Member Users Can:**
+- View assigned projects (read-only)
+- View assigned tasks in "My Tasks"
+- Update task status (To Do → In Progress → Done)
+- View dashboard with personal task statistics
 
 ---
 
-## ✅ ALL REQUIREMENTS IMPLEMENTED
+## 🛠 Tech Stack
 
-### **Functional Requirements** ✓
-
-| Requirement | Status | Implementation |
-|-----------|--------|-----------------|
-| **User Authentication** | ✅ | Signup/Login with JWT + bcrypt |
-| **Project Management** | ✅ | Create, add members, manage |
-| **Task Management** | ✅ | Create, assign, update status |
-| **Dashboard** | ✅ | Stats, tasks by status, overdue |
-| **Role-Based Access** | ✅ | Admin/Member with different permissions |
-
-### **Backend Requirements** ✓
-
-| Requirement | Status | Details |
-|-----------|--------|---------|
-| **RESTful APIs** | ✅ | 13 endpoints, proper HTTP methods |
-| **Database** | ✅ | MongoDB with Mongoose ODM |
-| **Relationships** | ✅ | Users, Projects, Tasks properly linked |
-| **Validation** | ✅ | Input validation on all endpoints |
-| **Error Handling** | ✅ | Global middleware + controller level |
+| Layer | Technology |
+|-------|-----------|
+| **Frontend** | React 18 + Vite + Tailwind CSS |
+| **Backend** | Node.js + Express.js |
+| **Database** | MongoDB Atlas |
+| **Authentication** | JWT (JSON Web Tokens) |
+| **Password Hashing** | bcryptjs |
+| **API Format** | RESTful |
 
 ---
 
-## 🏃 Quick Setup (5 Minutes)
+## 📋 Prerequisites
+
+Before you begin, ensure you have:
+- Node.js v14+ and npm installed
+- MongoDB Atlas account (free tier available at mongodb.com)
+- Git installed
+- Modern web browser
+
+---
+
+## 🚀 Local Development Setup (5 Minutes)
 
 ### **1. Setup MongoDB**
-- Go to https://www.mongodb.com/cloud/atlas
-- Create cluster → Get connection string
-- Whitelist your IP
+1. Go to https://www.mongodb.com/cloud/atlas
+2. Create free cluster (free tier)
+3. Click **"Connect"** → **"Connect your application"**
+4. Copy connection string
+5. **Whitelist your IP** under **"Network Access"**
 
 ### **2. Install Dependencies**
 ```bash
 cd "C:\Users\LAVANYA JAISWAL\Desktop\Task Manager"
+
 npm run install-all
 ```
 
+Expected output:
+```
+✓ up to date, audited XX packages
+✓ up to date, audited XX packages
+✓ up to date, audited XX packages
+```
+
 ### **3. Configure Backend**
-Edit `backend/.env`:
+Edit `backend/.env` with your MongoDB details:
 ```env
-MONGODB_URI=mongodb+srv://user:password@cluster.xxx.mongodb.net/taskmanager?retryWrites=true&w=majority
-JWT_SECRET=your-secret-key
+MONGODB_URI=mongodb+srv://taskmanager:YOUR_PASSWORD@taskmanager.gam7rle.mongodb.net/taskmanager?retryWrites=true&w=majority
+JWT_SECRET=your-super-secret-jwt-key-change-in-production
+PORT=5000
+NODE_ENV=development
 PORT=5000
 NODE_ENV=development
 ```
