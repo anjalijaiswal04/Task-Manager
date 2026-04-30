@@ -109,4 +109,50 @@ const removeMember = async (req, res) => {
   }
 };
 
-module.exports = { createProject, getProjects, getProjectById, addMember, removeMember };
+const updateProject = async (req, res) => {
+  try {
+    const { name, description } = req.body;
+    const projectId = req.params.id;
+
+    const project = await Project.findById(projectId);
+    if (!project) {
+      return res.status(404).json({ message: 'Project not found' });
+    }
+
+    if (project.admin.toString() !== req.userId) {
+      return res.status(403).json({ message: 'Only admin can update project' });
+    }
+
+    if (name) project.name = name;
+    if (description !== undefined) project.description = description;
+
+    await project.save();
+    await project.populate('admin members', 'name email');
+
+    res.json({ message: 'Project updated', project });
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to update project', error: error.message });
+  }
+};
+
+const deleteProject = async (req, res) => {
+  try {
+    const projectId = req.params.id;
+
+    const project = await Project.findById(projectId);
+    if (!project) {
+      return res.status(404).json({ message: 'Project not found' });
+    }
+
+    if (project.admin.toString() !== req.userId) {
+      return res.status(403).json({ message: 'Only admin can delete project' });
+    }
+
+    await Project.findByIdAndDelete(projectId);
+    res.json({ message: 'Project deleted' });
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to delete project', error: error.message });
+  }
+};
+
+module.exports = { createProject, getProjects, getProjectById, addMember, removeMember, updateProject, deleteProject };

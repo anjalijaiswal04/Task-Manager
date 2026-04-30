@@ -15,7 +15,6 @@ const createTask = async (req, res) => {
       return res.status(404).json({ message: 'Project not found' });
     }
 
-    // Only project admin can create tasks
     if (project.admin.toString() !== req.userId) {
       return res.status(403).json({ message: 'Only project admin can create tasks' });
     }
@@ -77,7 +76,6 @@ const updateTaskStatus = async (req, res) => {
       return res.status(404).json({ message: 'Task not found' });
     }
 
-    // Allow project admin or assigned user to update
     const isProjectAdmin = task.project.admin.toString() === req.userId;
     const isAssigned = task.assignedTo?.toString() === req.userId;
 
@@ -90,10 +88,33 @@ const updateTaskStatus = async (req, res) => {
     await task.populate('assignedTo', 'name email');
 
     res.json({ message: 'Task updated', task });
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to update task', error: error.message });
+  }
+};
 
+const updateTask = async (req, res) => {
+  try {
+    const { taskId } = req.params;
+    const { title, description, deadline, priority, assignedTo } = req.body;
+
+    const task = await Task.findById(taskId).populate('project');
     if (!task) {
       return res.status(404).json({ message: 'Task not found' });
     }
+
+    if (task.project.admin.toString() !== req.userId) {
+      return res.status(403).json({ message: 'Only project admin can edit task' });
+    }
+
+    if (title) task.title = title;
+    if (description !== undefined) task.description = description;
+    if (deadline) task.deadline = deadline;
+    if (priority) task.priority = priority;
+    if (assignedTo !== undefined) task.assignedTo = assignedTo;
+
+    await task.save();
+    await task.populate('assignedTo', 'name email');
 
     res.json({ message: 'Task updated', task });
   } catch (error) {
@@ -105,15 +126,27 @@ const deleteTask = async (req, res) => {
   try {
     const { taskId } = req.params;
 
-    const task = await Task.findByIdAndDelete(taskId);
+    const task = await Task.findById(taskId).populate('project');
     if (!task) {
       return res.status(404).json({ message: 'Task not found' });
     }
 
+    if (task.project.admin.toString() !== req.userId) {
+      return res.status(403).json({ message: 'Only project admin can delete task' });
+    }
+
+    await Task.findByIdAndDelete(taskId);
     res.json({ message: 'Task deleted' });
   } catch (error) {
     res.status(500).json({ message: 'Failed to delete task', error: error.message });
   }
 };
 
-module.exports = { createTask, getProjectTasks, getUserTasks, updateTaskStatus, deleteTask };
+module.exports = {
+  createTask,
+  getProjectTasks,
+  getUserTasks,
+  updateTaskStatus,
+  updateTask,
+  deleteTask
+};
