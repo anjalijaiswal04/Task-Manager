@@ -94,20 +94,28 @@ function Projects({ user }) {
   };
 
   return (
-    <div className="container mx-auto p-6">
-      <div className="flex justify-between items-center mb-8">
-        <h1 className="text-4xl font-bold text-gray-800">Projects</h1>
-        <button
-          onClick={() => {
-            setEditingId(null);
-            setNewProject({ name: '', description: '' });
-            setShowModal(true);
-          }}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 font-medium"
-        >
-          + Create Project
-        </button>
-      </div>
+    <div className="min-h-screen bg-gray-100 p-6">
+      <div className="container mx-auto">
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h1 className="text-4xl font-bold text-gray-800">Projects</h1>
+            <p className="text-gray-600 mt-1">
+              {user?.role === 'admin' ? 'Manage your projects' : 'View assigned projects'}
+            </p>
+          </div>
+          {user?.role === 'admin' && (
+            <button
+              onClick={() => {
+                setEditingId(null);
+                setNewProject({ name: '', description: '' });
+                setShowModal(true);
+              }}
+              className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 font-medium"
+            >
+              + Create Project
+            </button>
+          )}
+        </div>
 
       {/* Modal */}
       {showModal && (
@@ -160,68 +168,80 @@ function Projects({ user }) {
 
       {/* Projects Grid */}
       {loading ? (
-        <div className="text-center py-12">
-          <p className="text-gray-500">Loading projects...</p>
+        <div className="bg-white p-12 rounded-lg text-center">
+          <p className="text-gray-500 text-lg">Loading projects...</p>
         </div>
       ) : projects.length === 0 ? (
-        <div className="text-center py-12 bg-gray-50 rounded-lg">
-          <p className="text-gray-500 mb-4">No projects yet</p>
-          <button
-            onClick={() => setShowModal(true)}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
-          >
-            Create your first project
-          </button>
+        <div className="bg-white p-12 rounded-lg text-center border border-gray-200">
+          <p className="text-gray-500 text-lg mb-4">
+            {user?.role === 'admin' ? 'No projects yet' : 'No projects assigned to you'}
+          </p>
+          {user?.role === 'admin' && (
+            <button
+              onClick={() => setShowModal(true)}
+              className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+            >
+              Create your first project
+            </button>
+          )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {projects.map(project => (
-            <div
-              key={project._id}
-              className="bg-white p-6 rounded-lg border border-gray-200 hover:shadow-lg transition"
-            >
-              <div className="flex justify-between items-start mb-4">
-                <div className="flex-1">
-                  <h3 className="text-xl font-bold text-gray-800">{project.name}</h3>
-                  <p className="text-gray-600 text-sm mt-1">{project.description}</p>
-                </div>
-                {project.admin._id === user.id && (
-                  <div className="flex gap-2 ml-2">
-                    <button
-                      onClick={() => handleEditProject(project)}
-                      className="text-blue-600 hover:text-blue-800 p-2"
-                      title="Edit project"
-                    >
-                      ✏️
-                    </button>
-                    <button
-                      onClick={() => handleDeleteProject(project._id)}
-                      className="text-red-600 hover:text-red-800 p-2"
-                      title="Delete project"
-                    >
-                      🗑️
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              <div className="flex justify-between items-center text-sm text-gray-500 mb-4 pt-4 border-t">
-                <span>{project.members.length} members</span>
-                {project.admin._id === user.id && <span className="bg-blue-100 text-blue-600 px-2 py-1 rounded text-xs font-medium">Admin</span>}
-              </div>
-
-              <button
-                onClick={() => navigate(`/project/${project._id}`)}
-                className="w-full bg-gray-100 text-gray-800 py-2 rounded-lg hover:bg-gray-200 font-medium"
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {projects.map(project => {
+            const isProjectAdmin = String(project.admin._id) === String(user?.id);
+            return (
+              <div
+                key={project._id}
+                className="bg-white p-6 rounded-lg border border-gray-200 hover:shadow-lg transition"
               >
-                View Details
-              </button>
-            </div>
-          ))}
+                <div className="flex justify-between items-start mb-4">
+                  <div className="flex-1">
+                    <h3 className="text-xl font-bold text-gray-800">{project.name}</h3>
+                    <p className="text-gray-600 text-sm mt-1">{project.description || 'No description'}</p>
+                  </div>
+                  {isProjectAdmin && (
+                    <div className="flex gap-2 ml-2">
+                      <button
+                        onClick={() => handleEditProject(project)}
+                        className="text-blue-600 hover:text-blue-800 p-2 hover:bg-blue-50 rounded transition"
+                        title="Edit project"
+                      >
+                        ✏️
+                      </button>
+                      <button
+                        onClick={() => handleDeleteProject(project._id)}
+                        className="text-red-600 hover:text-red-800 p-2 hover:bg-red-50 rounded transition"
+                        title="Delete project"
+                      >
+                        🗑️
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex justify-between items-center text-sm text-gray-500 mb-4 pt-4 border-t">
+                  <span>👥 {project.members.length} members</span>
+                  {isProjectAdmin && (
+                    <span className="bg-blue-100 text-blue-600 px-2 py-1 rounded text-xs font-medium">
+                      👑 Admin
+                    </span>
+                  )}
+                </div>
+
+                <button
+                  onClick={() => navigate(`/project/${project._id}`)}
+                  className="w-full bg-blue-50 text-blue-600 py-2 rounded-lg hover:bg-blue-100 font-medium transition"
+                >
+                  View Details →
+                </button>
+              </div>
+            );
+          })}
         </div>
       )}
 
       <ToastContainer toasts={toasts} />
+      </div>
     </div>
   );
 }

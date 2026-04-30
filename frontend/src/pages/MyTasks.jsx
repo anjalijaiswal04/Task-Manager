@@ -169,6 +169,5 @@ function MyTasks({ user }) {
     </div>
   );
 }
-}
 
 export default MyTasks;
